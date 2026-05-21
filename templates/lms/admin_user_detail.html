@@ -1,0 +1,35 @@
+{% extends "lms/base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><h1>{{ target.get_full_name|default:target.username }}</h1><p class="muted">{{ target.email }}</p></div>
+  <a class="button secondary" href="{% url 'admin_users' %}">Back to users</a>
+</div>
+<div class="split">
+  <section class="panel">
+    <h2>Account settings</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_user">
+      {{ user_form.as_p }}
+      <button type="submit">Save user</button>
+    </form>
+  </section>
+  <aside class="panel">
+    <h2>Support workflow</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="support_note">
+      {{ support_form.as_p }}
+      <button type="submit">Add support note</button>
+    </form>
+    <h3>Notes</h3>
+    <ul class="timeline">
+      {% for note in support_notes %}
+        <li><strong>{{ note.summary }}</strong><br>{{ note.private_note|linebreaksbr }}<br><span class="muted">{{ note.status }} · {{ note.created_at }} by {{ note.created_by|default:"system" }}</span></li>
+      {% empty %}
+        <li>No support notes.</li>
+      {% endfor %}
+    </ul>
+  </aside>
+</div>
+{% endblock %}

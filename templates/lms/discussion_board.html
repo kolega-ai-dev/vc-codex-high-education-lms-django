@@ -1,0 +1,38 @@
+{% extends "lms/base.html" %}
+{% block title %}Discussions{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ course.code }} discussion board</h1>
+    <p class="muted">Course-scoped threads, comments, and moderation.</p>
+  </div>
+  <a class="button secondary" href="{% url 'course_detail' course.id %}">Back to course</a>
+</div>
+<div class="split">
+  <section>
+    <form class="toolbar search" method="get">
+      <input name="q" value="{{ query }}" placeholder="Search discussions">
+      <button type="submit">Search</button>
+    </form>
+    <div class="grid">
+      {% for thread in threads %}
+        <article class="card">
+          <h2><a href="{% url 'discussion_thread' thread.id %}">{{ thread.title }}</a></h2>
+          <p>{{ thread.body|truncatewords:24 }}</p>
+          <p class="muted">{{ thread.created_by|default:"unknown" }} · {{ thread.updated_at }} · {{ thread.comments.count }} comments {% if thread.is_locked %}· locked{% endif %}</p>
+        </article>
+      {% empty %}
+        <p class="empty">No discussion threads match the search.</p>
+      {% endfor %}
+    </div>
+  </section>
+  <aside class="panel">
+    <h2>Start a thread</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Create thread</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

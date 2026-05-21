@@ -1,0 +1,10 @@
+{% extends "lms/base.html" %}
+{% block content %}
+<h1>Accept invitation</h1>
+<p class="muted">{{ invitation.email }} · {{ invitation.get_role_display }}</p>
+<form method="post" class="panel">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Create account</button>
+</form>
+{% endblock %}

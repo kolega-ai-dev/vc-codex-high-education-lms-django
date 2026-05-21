@@ -1,0 +1,35 @@
+{% extends "lms/base.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Courses</h1>
+    <p class="muted">Search catalog, enrolled courses, and assigned course workspaces.</p>
+  </div>
+  {% if current_role == 'school_admin' %}
+    <a class="button" href="{% url 'course_create' %}">Create course</a>
+  {% endif %}
+</div>
+<form class="toolbar search" method="get">
+  <input name="q" value="{{ query }}" placeholder="Search courses">
+  <select name="status">
+    <option value="">Any status</option>
+    {% for value,label in status_choices %}
+      <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Search</button>
+</form>
+<div class="grid three">
+  {% for course in courses %}
+    <article class="card">
+      <span class="badge">{{ course.status }}</span>
+      <h2><a href="{% url 'course_detail' course.id %}">{{ course.code }} · {{ course.title }}</a></h2>
+      <p>{{ course.description|truncatewords:32 }}</p>
+      <p class="muted">{{ course.level }} · {{ course.get_enrollment_mode_display }}</p>
+    </article>
+  {% empty %}
+    <p class="empty">No courses match the current filters.</p>
+  {% endfor %}
+</div>
+{% endblock %}

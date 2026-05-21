@@ -1,0 +1,118 @@
+{% extends "lms/base.html" %}
+{% block title %}{{ assignment.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="badge">{{ assignment.status }}</span>
+    <h1>{{ assignment.title }}</h1>
+    <p class="muted">{{ assignment.course.code }} · Due {{ assignment.due_at }} · {{ assignment.max_points }} points</p>
+  </div>
+  <div>
+    {% if can_manage %}
+      <a class="button" href="{% url 'assignment_edit' assignment.id %}">Edit assignment</a>
+    {% endif %}
+  </div>
+</div>
+<div class="split">
+  <section>
+    <div class="panel">
+      <h2>Instructions</h2>
+      <p>{{ assignment.instructions|linebreaksbr }}</p>
+      <h3>Rubric</h3>
+      <p>{{ assignment.rubric|linebreaksbr }}</p>
+      <p class="muted">Allowed uploads: {{ assignment.allowed_file_types }}</p>
+    </div>
+    {% if form %}
+      <section class="panel">
+        <h2>Your submission</h2>
+        {% if submission.status == 'released' %}
+          <p><strong>Released grade:</strong> {{ submission.released_grade }} / {{ assignment.max_points }}</p>
+          <p>{{ submission.released_feedback|linebreaksbr }}</p>
+        {% elif submission.status == 'graded' %}
+          <p class="empty">Your grade is saved as a draft and has not been released yet.</p>
+        {% endif %}
+        <p><span class="badge">{{ submission.status }}</span> Attempt {{ submission.attempt_number }}</p>
+        {% if can_submit and submission.can_student_replace %}
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Submit assignment</button>
+          </form>
+        {% else %}
+          <p class="empty">Submissions are not currently open for this assignment.</p>
+        {% endif %}
+        <h3>Attachments</h3>
+        <ul>
+          {% for document in submission.attachments.all %}
+            <li><a href="{% url 'document_download' document.id %}">{{ document.original_name }}</a> <span class="muted">{{ document.created_at }}</span></li>
+          {% empty %}
+            <li>No uploaded attachments.</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+    {% if submissions %}
+      <section class="panel">
+        <h2>Submissions</h2>
+        <table>
+          <tr><th>Student</th><th>Status</th><th>Submitted</th><th>Grade</th><th></th></tr>
+          {% for item in submissions %}
+            <tr>
+              <td>{{ item.student.get_full_name|default:item.student.username }}</td>
+              <td><span class="badge">{{ item.status }}</span></td>
+              <td>{{ item.submitted_at|default:"Not submitted" }}</td>
+              <td>{{ item.draft_grade|default:"" }}</td>
+              <td><a href="{% url 'grade_submission' item.id %}">Review</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5">No submissions yet.</td></tr>
+          {% endfor %}
+        </table>
+      </section>
+    {% endif %}
+  </section>
+  <aside>
+    {% if can_publish %}
+      <div class="panel">
+        <h2>Status transitions</h2>
+        <form method="post" action="{% url 'assignment_transition' assignment.id %}">
+          {% csrf_token %}
+          <select name="status">
+            <option value="published">Publish</option>
+            <option value="draft">Unpublish to draft</option>
+            <option value="closed">Close</option>
+            <option value="archived">Archive</option>
+          </select>
+          <button type="submit">Apply</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Delete</h2>
+        <p class="muted">Only assignments without submissions can be deleted. Use archive for historical records.</p>
+        <form method="post" action="{% url 'assignment_delete' assignment.id %}">
+          {% csrf_token %}
+          <button class="danger" type="submit">Delete assignment</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Due-date extension</h2>
+        <form method="post" action="{% url 'assignment_extension_create' assignment.id %}">
+          {% csrf_token %}
+          {{ extension_form.as_p }}
+          <button type="submit">Grant extension</button>
+        </form>
+      </div>
+    {% endif %}
+    <div class="panel">
+      <h2>Assignment files</h2>
+      <ul>
+        {% for document in assignment.documents.all %}
+          <li><a href="{% url 'document_download' document.id %}">{{ document.original_name }}</a></li>
+        {% empty %}
+          <li>No assignment documents.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}

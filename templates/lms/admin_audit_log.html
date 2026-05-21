@@ -1,0 +1,27 @@
+{% extends "lms/base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Audit log</h1><p class="muted">Grade changes, submission downloads, role changes, imports, exports, and workflow events.</p></div>
+</div>
+<form class="toolbar search" method="get">
+  <input name="action" value="{{ action }}" placeholder="Action">
+  <input name="q" value="{{ q }}" placeholder="Search summary, object, actor">
+  <button type="submit">Filter</button>
+</form>
+<section class="panel">
+  <table>
+    <tr><th>When</th><th>Action</th><th>Actor</th><th>Object</th><th>Summary</th></tr>
+    {% for event in events %}
+      <tr>
+        <td>{{ event.created_at }}</td>
+        <td>{{ event.action }}</td>
+        <td>{{ event.actor|default:"system" }}</td>
+        <td>{{ event.object_type }} #{{ event.object_id }}</td>
+        <td>{{ event.summary }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">No audit events found.</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

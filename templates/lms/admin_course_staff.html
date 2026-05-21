@@ -1,0 +1,28 @@
+{% extends "lms/base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Course staff assignments</h1><p class="muted">Scope instructors and teaching assistants to courses.</p></div>
+  <a class="button secondary" href="{% url 'admin_users' %}">Back to users</a>
+</div>
+<div class="split">
+  <section class="panel">
+    <h2>Assign staff</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Save assignment</button>
+    </form>
+  </section>
+  <aside class="panel">
+    <h2>Current assignments</h2>
+    <table>
+      <tr><th>Course</th><th>User</th><th>Role</th></tr>
+      {% for assignment in assignments %}
+        <tr><td>{{ assignment.course.code }}</td><td>{{ assignment.user.get_full_name|default:assignment.user.username }}</td><td>{{ assignment.staff_role }}</td></tr>
+      {% empty %}
+        <tr><td colspan="3">No staff assignments.</td></tr>
+      {% endfor %}
+    </table>
+  </aside>
+</div>
+{% endblock %}

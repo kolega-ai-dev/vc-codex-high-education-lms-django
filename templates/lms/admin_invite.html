@@ -1,0 +1,19 @@
+{% extends "lms/base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Invite user</h1><p class="muted">Invite-based onboarding for students and staff.</p></div>
+  <a class="button secondary" href="{% url 'admin_users' %}">Back to users</a>
+</div>
+<form method="post" class="panel">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Create invitation</button>
+</form>
+{% if invite %}
+  <section class="panel">
+    <h2>Invitation link</h2>
+    <p><code>{{ request.scheme }}://{{ request.get_host }}{% url 'accept_invitation' invite.token %}</code></p>
+    <p class="muted">The local console email backend can be swapped in settings if email delivery is needed.</p>
+  </section>
+{% endif %}
+{% endblock %}

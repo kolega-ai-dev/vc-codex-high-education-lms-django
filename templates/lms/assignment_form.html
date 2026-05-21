@@ -1,0 +1,11 @@
+{% extends "lms/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="panel">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Save assignment</button>
+  {% if assignment %}<a class="button secondary" href="{% url 'assignment_detail' assignment.id %}">Cancel</a>{% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "lms/base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Exports</h1><p class="muted">Sensitive CSV/JSON reports for grades, submissions, and progress.</p></div>
+  <a class="button secondary" href="{% url 'admin_imports' %}">Imports</a>
+</div>
+<form method="get" class="panel">
+  {{ form.as_p }}
+  <input type="hidden" name="download" value="1">
+  <button type="submit">Download report</button>
+</form>
+{% endblock %}

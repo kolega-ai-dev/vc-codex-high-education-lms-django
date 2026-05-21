@@ -1,0 +1,9 @@
+{% extends "lms/base.html" %}
+{% block content %}
+<h1>Profile</h1>
+<form method="post" class="panel">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Update profile</button>
+</form>
+{% endblock %}

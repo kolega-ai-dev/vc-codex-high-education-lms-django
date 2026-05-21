@@ -1,0 +1,58 @@
+{% extends "lms/base.html" %}
+{% block title %}Instructor dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{% if current_role == 'teaching_assistant' %}Teaching assistant{% else %}Instructor{% endif %} dashboard</h1>
+    <p class="muted">Assigned courses, grading queue, and discussion activity.</p>
+  </div>
+  {% if current_role == 'instructor' or current_role == 'school_admin' %}
+    <a class="button" href="{% url 'assignment_create' %}">Create assignment</a>
+  {% endif %}
+</div>
+<div class="grid two">
+  <section class="panel">
+    <h2>Assigned courses</h2>
+    <table>
+      <tr><th>Course</th><th>Roster</th><th>Assignments</th></tr>
+      {% for course in assigned_courses %}
+        <tr>
+          <td><a href="{% url 'course_detail' course.id %}">{{ course.code }} · {{ course.title }}</a></td>
+          <td>{{ course.roster_count }}</td>
+          <td>{{ course.assignment_count }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">No assigned courses.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+  <section class="panel">
+    <h2>Grading queue</h2>
+    <table>
+      <tr><th>Assignment</th><th>Student</th><th>Status</th></tr>
+      {% for submission in grading_queue %}
+        <tr>
+          <td><a href="{% url 'grade_submission' submission.id %}">{{ submission.assignment.title }}</a></td>
+          <td>{{ submission.student.get_full_name|default:submission.student.username }}</td>
+          <td><span class="badge warn">{{ submission.status }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">No submissions waiting.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+<section class="panel">
+  <h2>Recent discussions</h2>
+  <div class="grid three">
+    {% for thread in recent_threads %}
+      <article>
+        <h3><a href="{% url 'discussion_thread' thread.id %}">{{ thread.title }}</a></h3>
+        <p class="muted">{{ thread.course.code }} · {{ thread.updated_at }}</p>
+      </article>
+    {% empty %}
+      <p class="empty">No discussion activity.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "lms/base.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="badge">{{ course.status }}</span>
+    <h1>{{ course.code }} · {{ course.title }}</h1>
+    <p class="muted">{{ course.level }} · {{ course.get_enrollment_mode_display }}</p>
+  </div>
+  <div>
+    {% if can_manage %}
+      <a class="button" href="{% url 'course_edit' course.id %}">Edit course</a>
+      <a class="button secondary" href="{% url 'assignment_create_for_course' course.id %}">New assignment</a>
+    {% elif user.is_authenticated and current_role == 'student' and not is_enrolled and course.status == 'published' %}
+      <form method="post" action="{% url 'enroll_course' course.id %}">
+        {% csrf_token %}
+        <button type="submit">Enroll</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+<div class="split">
+  <section>
+    <div class="panel">
+      <h2>Overview</h2>
+      <p>{{ course.description|linebreaksbr }}</p>
+    </div>
+    {% if has_material_access %}
+      <section class="panel">
+        <h2>Modules and lessons</h2>
+        {% for module in modules %}
+          <h3>{{ module.position }}. {{ module.title }}</h3>
+          <p class="muted">{{ module.summary }}</p>
+          <ul>
+            {% for lesson in module.lessons.all %}
+              <li>{{ lesson.position }}. {{ lesson.title }}{% if lesson.is_preview %} <span class="badge">Preview</span>{% endif %}</li>
+            {% empty %}
+              <li>No lessons yet.</li>
+            {% endfor %}
+          </ul>
+        {% empty %}
+          <p class="empty">No modules have been published for this course.</p>
+        {% endfor %}
+      </section>
+      <section class="panel">
+        <h2>Assignments</h2>
+        <table>
+          <tr><th>Title</th><th>Status</th><th>Due</th></tr>
+          {% for assignment in assignments %}
+            <tr>
+              <td><a href="{% url 'assignment_detail' assignment.id %}">{{ assignment.title }}</a></td>
+              <td><span class="badge">{{ assignment.status }}</span></td>
+              <td>{{ assignment.due_at }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3">No assignments visible.</td></tr>
+          {% endfor %}
+        </table>
+      </section>
+      <section class="panel">
+        <h2>Documents</h2>
+        <table>
+          <tr><th>Name</th><th>Category</th><th>Uploaded</th></tr>
+          {% for document in documents %}
+            <tr>
+              <td><a href="{% url 'document_download' document.id %}">{{ document.original_name }}</a></td>
+              <td>{{ document.get_category_display }}</td>
+              <td>{{ document.created_at }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3">No course documents.</td></tr>
+          {% endfor %}
+        </table>
+        {% if resource_form %}
+          <h3>Upload document</h3>
+          <form method="post" enctype="multipart/form-data" action="{% url 'course_upload_document' course.id %}">
+            {% csrf_token %}
+            {{ resource_form.as_p }}
+            <button type="submit">Upload</button>
+          </form>
+        {% endif %}
+      </section>
+    {% else %}
+      <p class="empty">Enroll or log in with an assigned staff account to access course material.</p>
+    {% endif %}
+  </section>
+  <aside>
+    <div class="panel">
+      <h2>Cohorts</h2>
+      {% for cohort in cohorts %}
+        <p><strong>{{ cohort.name }}</strong><br>{{ cohort.starts_on }} to {{ cohort.ends_on }}<br><span class="badge">{{ cohort.status }}</span></p>
+      {% empty %}
+        <p class="empty">No cohorts yet.</p>
+      {% endfor %}
+    </div>
+    {% if has_material_access %}
+      <p><a class="button" href="{% url 'discussion_board' course.id %}">Open discussion board</a></p>
+    {% endif %}
+    {% if can_review %}
+      <div class="panel">
+        <h2>Roster</h2>
+        <table>
+          <tr><th>Student</th><th>Status</th><th>Progress</th></tr>
+          {% for enrollment in roster %}
+            <tr><td>{{ enrollment.student.get_full_name|default:enrollment.student.username }}</td><td>{{ enrollment.status }}</td><td>{{ enrollment.progress_percent }}%</td></tr>
+          {% empty %}
+            <tr><td colspan="3">No enrolled students.</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

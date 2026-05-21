@@ -1,0 +1,28 @@
+{% extends "lms/base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>CourseWorks LMS</h1>
+    <p>Professional training cohorts, assignment workflows, grading feedback, and course discussions in one secure workspace.</p>
+    <p><a class="button" href="{% url 'login' %}">Log in</a> <a class="button secondary" href="{% url 'course_list' %}">Browse catalog</a></p>
+  </div>
+</section>
+<section class="page-header">
+  <div>
+    <h2>Open catalog</h2>
+    <p class="muted">Published courses available for demo enrollment workflows.</p>
+  </div>
+</section>
+<div class="grid three">
+  {% for course in courses %}
+    <article class="card">
+      <span class="badge">{{ course.code }}</span>
+      <h3><a href="{% url 'course_detail' course.id %}">{{ course.title }}</a></h3>
+      <p>{{ course.description|truncatewords:24 }}</p>
+      <p class="muted">{{ course.level }} · {{ course.active_cohorts }} active cohort{{ course.active_cohorts|pluralize }}</p>
+    </article>
+  {% empty %}
+    <p class="empty">No published courses are available yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

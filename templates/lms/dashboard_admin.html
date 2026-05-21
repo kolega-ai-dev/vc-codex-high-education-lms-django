@@ -1,0 +1,47 @@
+{% extends "lms/base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>School admin dashboard</h1>
+    <p class="muted">Organization-wide courses, users, imports, exports, and audit activity.</p>
+  </div>
+  <div>
+    <a class="button" href="{% url 'admin_invite' %}">Invite user</a>
+    <a class="button secondary" href="{% url 'course_create' %}">Create course</a>
+  </div>
+</div>
+<section class="grid four">
+  <div class="card"><div class="stat">{{ course_count }}</div><span class="muted">Courses</span></div>
+  <div class="card"><div class="stat">{{ student_count }}</div><span class="muted">Students</span></div>
+  <div class="card"><div class="stat">{{ submission_count }}</div><span class="muted">Submissions</span></div>
+  <div class="card"><div class="stat">{{ pending_imports }}</div><span class="muted">Pending imports</span></div>
+</section>
+<div class="grid two">
+  <section class="panel">
+    <h2>Grading queue</h2>
+    <table>
+      <tr><th>Assignment</th><th>Student</th><th>Status</th></tr>
+      {% for submission in grading_queue %}
+        <tr>
+          <td><a href="{% url 'grade_submission' submission.id %}">{{ submission.assignment.title }}</a></td>
+          <td>{{ submission.student.get_full_name|default:submission.student.username }}</td>
+          <td><span class="badge warn">{{ submission.status }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">No queued submissions.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+  <section class="panel">
+    <h2>Recent audit events</h2>
+    <ul class="timeline">
+      {% for event in recent_audits %}
+        <li><strong>{{ event.action }}</strong><br>{{ event.summary }}<br><span class="muted">{{ event.created_at }} by {{ event.actor|default:"system" }}</span></li>
+      {% empty %}
+        <li>No audit events yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

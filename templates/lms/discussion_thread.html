@@ -1,0 +1,60 @@
+{% extends "lms/base.html" %}
+{% block title %}{{ thread.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="badge">{{ thread.visibility }}</span>
+    <h1>{{ thread.title }}</h1>
+    <p class="muted">{{ thread.course.code }} · {{ thread.created_by|default:"unknown" }} · {{ thread.created_at }}</p>
+  </div>
+  <a class="button secondary" href="{% url 'discussion_board' thread.course.id %}">Back to board</a>
+</div>
+<div class="split">
+  <section>
+    <div class="panel">
+      <p>{{ thread.body|linebreaksbr }}</p>
+    </div>
+    <section class="panel">
+      <h2>Comments</h2>
+      {% for comment in comments %}
+        <article>
+          <p>{{ comment.body|linebreaksbr }}</p>
+          <p class="muted">{{ comment.created_by|default:"unknown" }} · {{ comment.created_at }}{% if comment.is_moderated %} · moderated{% endif %}</p>
+          {% if can_moderate %}
+            <form method="post" action="{% url 'comment_moderate' comment.id %}">
+              {% csrf_token %}
+              <button class="secondary" type="submit">{% if comment.is_moderated %}Restore{% else %}Moderate{% endif %}</button>
+            </form>
+          {% endif %}
+          <hr>
+        </article>
+      {% empty %}
+        <p class="empty">No comments yet.</p>
+      {% endfor %}
+      {% if not thread.is_locked or can_moderate %}
+        <h3>Add comment</h3>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit">Comment</button>
+        </form>
+      {% else %}
+        <p class="empty">This thread is locked.</p>
+      {% endif %}
+    </section>
+  </section>
+  {% if can_moderate %}
+    <aside class="panel">
+      <h2>Moderation</h2>
+      <form method="post" action="{% url 'discussion_moderate' thread.id %}">
+        {% csrf_token %}
+        {% if thread.is_locked %}
+          <button name="action" value="unlock" type="submit">Unlock thread</button>
+        {% else %}
+          <button name="action" value="lock" type="submit">Lock thread</button>
+        {% endif %}
+      </form>
+    </aside>
+  {% endif %}
+</div>
+{% endblock %}

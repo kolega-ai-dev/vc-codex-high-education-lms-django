@@ -1,0 +1,34 @@
+{% extends "lms/base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Grading queue</h1><p class="muted">Review submitted, late, graded, and resubmission items.</p></div>
+</div>
+<form class="toolbar search" method="get">
+  {{ form.q }}
+  <select name="status">
+    <option value="">Any status</option>
+    {% for value,label in status_choices %}
+      <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  {{ form.date_from }}
+  {{ form.date_to }}
+  <button type="submit">Filter</button>
+</form>
+<section class="panel">
+  <table>
+    <tr><th>Assignment</th><th>Student</th><th>Status</th><th>Submitted</th><th></th></tr>
+    {% for submission in submissions %}
+      <tr>
+        <td>{{ submission.assignment.course.code }} · {{ submission.assignment.title }}</td>
+        <td>{{ submission.student.get_full_name|default:submission.student.username }}</td>
+        <td><span class="badge">{{ submission.status }}</span></td>
+        <td>{{ submission.submitted_at }}</td>
+        <td><a href="{% url 'grade_submission' submission.id %}">Review</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">No submissions match the filters.</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "lms/base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="panel">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Save cohort</button>
+  <a class="button secondary" href="{% url 'cohort_list' %}">Cancel</a>
+</form>
+{% endblock %}

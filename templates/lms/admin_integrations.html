@@ -1,0 +1,48 @@
+{% extends "lms/base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Integration settings</h1><p class="muted">Local API keys and simulated webhook endpoints.</p></div>
+</div>
+{% if raw_key %}
+  <section class="panel">
+    <h2>New API key</h2>
+    <p><code>{{ raw_key }}</code></p>
+  </section>
+{% endif %}
+<div class="grid two">
+  <section class="panel">
+    <h2>API keys</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_key">
+      {{ key_form.as_p }}
+      <button type="submit">Create API key</button>
+    </form>
+    <table>
+      <tr><th>Name</th><th>Prefix</th><th>Created</th><th>Last used</th></tr>
+      {% for key in api_keys %}
+        <tr><td>{{ key.name }}</td><td>{{ key.prefix }}</td><td>{{ key.created_at }}</td><td>{{ key.last_used_at|default:"never" }}</td></tr>
+      {% empty %}
+        <tr><td colspan="4">No API keys.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+  <section class="panel">
+    <h2>Webhooks</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_webhook">
+      {{ webhook_form.as_p }}
+      <button type="submit">Save webhook</button>
+    </form>
+    <table>
+      <tr><th>Name</th><th>Event</th><th>Last result</th></tr>
+      {% for webhook in webhooks %}
+        <tr><td>{{ webhook.name }}</td><td>{{ webhook.event }}</td><td>{{ webhook.last_result|default:"none" }}</td></tr>
+      {% empty %}
+        <tr><td colspan="3">No webhooks.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "lms/base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="split">
+  <section>
+    <h1>Log in</h1>
+    <p class="muted">Use one of the seeded demo accounts or an invited local account.</p>
+    <form method="post" class="panel">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Log in</button>
+      <a class="button secondary" href="{% url 'password_reset' %}">Reset password</a>
+    </form>
+  </section>
+  <aside class="panel">
+    <h2>Demo accounts</h2>
+    <table>
+      <tr><th>Role</th><th>Username</th></tr>
+      <tr><td>School admin</td><td><code>admin@lms.test</code></td></tr>
+      <tr><td>Instructor</td><td><code>instructor@lms.test</code></td></tr>
+      <tr><td>Teaching assistant</td><td><code>ta@lms.test</code></td></tr>
+      <tr><td>Student</td><td><code>student@lms.test</code></td></tr>
+    </table>
+    <p class="muted">Password for all demo accounts: <code>DemoPass123!</code></p>
+  </aside>
+</div>
+{% endblock %}

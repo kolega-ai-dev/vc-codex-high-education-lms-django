@@ -1,0 +1,38 @@
+{% extends "lms/base.html" %}
+{% block title %}Assignments{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Assignments</h1><p class="muted">Filtered assignment search across visible courses.</p></div>
+  {% if current_role == 'instructor' or current_role == 'school_admin' %}
+    <a class="button" href="{% url 'assignment_create' %}">Create assignment</a>
+  {% endif %}
+</div>
+<form class="toolbar search" method="get">
+  {{ form.q }}
+  <select name="status">
+    <option value="">Any status</option>
+    {% for value,label in status_choices %}
+      <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  {{ form.date_from }}
+  {{ form.date_to }}
+  <button type="submit">Filter</button>
+</form>
+<section class="panel">
+  <table>
+    <tr><th>Assignment</th><th>Course</th><th>Status</th><th>Due</th><th>Points</th></tr>
+    {% for assignment in assignments %}
+      <tr>
+        <td><a href="{% url 'assignment_detail' assignment.id %}">{{ assignment.title }}</a></td>
+        <td>{{ assignment.course.code }}</td>
+        <td><span class="badge">{{ assignment.status }}</span></td>
+        <td>{{ assignment.due_at }}</td>
+        <td>{{ assignment.max_points }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">No assignments match the filters.</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

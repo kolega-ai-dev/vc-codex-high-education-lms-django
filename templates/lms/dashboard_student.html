@@ -1,0 +1,68 @@
+{% extends "lms/base.html" %}
+{% block title %}Student dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Student dashboard</h1>
+    <p class="muted">Enrolled courses, due dates, feedback, and discussions.</p>
+  </div>
+  <a class="button" href="{% url 'course_list' %}">Browse courses</a>
+</div>
+<div class="grid two">
+  <section class="panel">
+    <h2>Enrolled courses</h2>
+    <table>
+      <tr><th>Course</th><th>Cohort</th><th>Progress</th></tr>
+      {% for enrollment in enrollments %}
+        <tr>
+          <td><a href="{% url 'course_detail' enrollment.cohort.course.id %}">{{ enrollment.cohort.course.code }} · {{ enrollment.cohort.course.title }}</a></td>
+          <td>{{ enrollment.cohort.name }}</td>
+          <td>{{ enrollment.progress_percent }}%</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">No enrollments yet.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+  <section class="panel">
+    <h2>Upcoming assignments</h2>
+    <table>
+      <tr><th>Assignment</th><th>Course</th><th>Due</th></tr>
+      {% for assignment in upcoming_assignments %}
+        <tr>
+          <td><a href="{% url 'assignment_detail' assignment.id %}">{{ assignment.title }}</a></td>
+          <td>{{ assignment.course.code }}</td>
+          <td>{{ assignment.due_at }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">No upcoming assignments.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+<div class="grid two">
+  <section class="panel">
+    <h2>Released feedback</h2>
+    <table>
+      <tr><th>Assignment</th><th>Grade</th><th>Feedback</th></tr>
+      {% for submission in recent_feedback %}
+        <tr>
+          <td><a href="{% url 'submission_detail' submission.id %}">{{ submission.assignment.title }}</a></td>
+          <td>{{ submission.released_grade }}</td>
+          <td>{{ submission.released_feedback|truncatewords:12 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">No released feedback yet.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+  <section class="panel">
+    <h2>Discussions</h2>
+    {% for thread in threads %}
+      <p><a href="{% url 'discussion_thread' thread.id %}">{{ thread.title }}</a><br><span class="muted">{{ thread.course.code }} · {{ thread.updated_at }}</span></p>
+    {% empty %}
+      <p class="empty">No discussion activity.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

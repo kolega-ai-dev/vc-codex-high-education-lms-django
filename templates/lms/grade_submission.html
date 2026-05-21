@@ -1,0 +1,45 @@
+{% extends "lms/base.html" %}
+{% block title %}Grade submission{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Grade submission</h1>
+    <p class="muted">{{ submission.assignment.title }} · {{ submission.student.get_full_name|default:submission.student.username }}</p>
+  </div>
+  <a class="button secondary" href="{% url 'submission_detail' submission.id %}">Open preview</a>
+</div>
+<div class="split">
+  <section>
+    <div class="panel">
+      <h2>Submission preview</h2>
+      <p>{{ submission.text|linebreaksbr }}</p>
+      <h3>Attachments</h3>
+      <ul>
+        {% for document in submission.attachments.all %}
+          <li><a href="{% url 'document_download' document.id %}">{{ document.original_name }}</a></li>
+        {% empty %}
+          <li>No attachments.</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <form method="post" class="panel">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" name="action" value="save">Save draft</button>
+      {% if can_release %}
+        <button class="secondary" type="submit" name="action" value="release">Release grade</button>
+      {% endif %}
+    </form>
+  </section>
+  <aside class="panel">
+    <h2>Grade history</h2>
+    <ul class="timeline">
+      {% for change in grade_history %}
+        <li><strong>{{ change.note }}</strong><br>{{ change.old_grade|default:"" }} → {{ change.new_grade|default:"" }}<br><span class="muted">{{ change.old_status }} → {{ change.new_status }} · {{ change.created_at }} by {{ change.changed_by|default:"system" }}</span></li>
+      {% empty %}
+        <li>No grade changes yet.</li>
+      {% endfor %}
+    </ul>
+  </aside>
+</div>
+{% endblock %}

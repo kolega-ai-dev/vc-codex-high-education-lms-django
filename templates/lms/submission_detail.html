@@ -1,0 +1,42 @@
+{% extends "lms/base.html" %}
+{% block title %}Submission{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ submission.assignment.title }}</h1>
+    <p class="muted">{{ submission.assignment.course.code }} · {{ submission.student.get_full_name|default:submission.student.username }}</p>
+  </div>
+  {% if current_role == 'instructor' or current_role == 'teaching_assistant' or current_role == 'school_admin' %}
+    <a class="button" href="{% url 'grade_submission' submission.id %}">Grade</a>
+  {% endif %}
+</div>
+<div class="split">
+  <section class="panel">
+    <h2>Submission text</h2>
+    <p>{{ submission.text|linebreaksbr }}</p>
+    <p><span class="badge">{{ submission.status }}</span> Submitted {{ submission.submitted_at|default:"not yet" }}</p>
+    <h3>Attachments</h3>
+    <ul>
+      {% for document in submission.attachments.all %}
+        <li><a href="{% url 'document_download' document.id %}">{{ document.original_name }}</a></li>
+      {% empty %}
+        <li>No attachments.</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <aside class="panel">
+    <h2>Feedback</h2>
+    {% if submission.status == 'released' or current_role != 'student' %}
+      <p><strong>Draft grade:</strong> {{ submission.draft_grade|default:"" }}</p>
+      <p><strong>Released grade:</strong> {{ submission.released_grade|default:"" }}</p>
+      <p>{{ submission.released_feedback|linebreaksbr }}</p>
+      {% if current_role != 'student' %}
+        <h3>Instructor notes</h3>
+        <p>{{ submission.instructor_notes|linebreaksbr }}</p>
+      {% endif %}
+    {% else %}
+      <p class="empty">Feedback has not been released yet.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

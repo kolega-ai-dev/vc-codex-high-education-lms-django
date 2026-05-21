@@ -1,0 +1,28 @@
+{% extends "lms/base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Imports</h1><p class="muted">CSV import for users and enrollments with job summaries.</p></div>
+  <a class="button secondary" href="{% url 'admin_exports' %}">Exports</a>
+</div>
+<div class="split">
+  <section class="panel">
+    <h2>Upload CSV</h2>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Process import</button>
+    </form>
+    <p class="muted">Users CSV: username,email,role,first_name,last_name,password. Enrollments CSV: username,cohort_id,status,progress_percent.</p>
+  </section>
+  <aside class="panel">
+    <h2>Recent jobs</h2>
+    <ul class="timeline">
+      {% for job in jobs %}
+        <li><strong>{{ job.get_import_type_display }}</strong> <span class="badge">{{ job.status }}</span><br>{{ job.rows_processed }} processed, {{ job.rows_failed }} failed<br><span class="muted">{{ job.created_at }} by {{ job.created_by|default:"system" }}</span><br>{{ job.summary|linebreaksbr }}</li>
+      {% empty %}
+        <li>No imports yet.</li>
+      {% endfor %}
+    </ul>
+  </aside>
+</div>
+{% endblock %}

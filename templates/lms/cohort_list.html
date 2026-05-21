@@ -1,0 +1,33 @@
+{% extends "lms/base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Cohorts</h1><p class="muted">Manage schedules and enrollment containers.</p></div>
+  <a class="button" href="{% url 'cohort_create' %}">Create cohort</a>
+</div>
+<form class="toolbar search" method="get">
+  <input name="q" value="{{ query }}" placeholder="Search cohorts">
+  <select name="status">
+    <option value="">Any status</option>
+    {% for value,label in status_choices %}
+      <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Search</button>
+</form>
+<section class="panel">
+  <table>
+    <tr><th>Cohort</th><th>Course</th><th>Dates</th><th>Roster</th><th></th></tr>
+    {% for cohort in cohorts %}
+      <tr>
+        <td>{{ cohort.name }} <span class="badge">{{ cohort.status }}</span></td>
+        <td>{{ cohort.course.code }}</td>
+        <td>{{ cohort.starts_on }} to {{ cohort.ends_on }}</td>
+        <td>{{ cohort.roster_count }} / {{ cohort.capacity }}</td>
+        <td><a href="{% url 'cohort_edit' cohort.id %}">Edit</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">No cohorts found.</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Course and Assignment Platform{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'lms/styles.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav" aria-label="Primary navigation">
+      <a class="brand" href="{% url 'home' %}">CourseWorks LMS</a>
+      <div class="navlinks">
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}">Dashboard</a>
+          <a href="{% url 'course_list' %}">Courses</a>
+          <a href="{% url 'assignment_list' %}">Assignments</a>
+          {% if current_role == 'instructor' or current_role == 'teaching_assistant' or current_role == 'school_admin' %}
+            <a href="{% url 'grading_queue' %}">Grading</a>
+          {% endif %}
+          {% if current_role == 'school_admin' %}
+            <a href="{% url 'admin_users' %}">Users</a>
+            <a href="{% url 'admin_imports' %}">Imports</a>
+            <a href="{% url 'admin_exports' %}">Exports</a>
+            <a href="{% url 'admin_audit_log' %}">Audit</a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'course_list' %}">Catalog</a>
+        {% endif %}
+      </div>
+      <div>
+        {% if user.is_authenticated %}
+          <a href="{% url 'notifications' %}">Notifications{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}</a>
+          <span class="muted"> · </span>
+          <a href="{% url 'profile' %}">{{ user.get_full_name|default:user.username }}</a>
+          <span class="muted"> · </span>
+          <form class="logout-form" method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="link-button" type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a class="button" href="{% url 'login' %}">Log in</a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+  <main class="container">
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

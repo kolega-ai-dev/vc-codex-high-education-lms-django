@@ -1,0 +1,18 @@
+{% extends "lms/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="panel">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Save</button>
+  {% if course %}<a class="button secondary" href="{% url 'course_detail' course.id %}">Cancel</a>{% endif %}
+</form>
+{% if course %}
+  <form method="post" action="{% url 'course_archive' course.id %}" class="panel">
+    {% csrf_token %}
+    <p class="muted">Archiving removes the course from active workflows without deleting historical records.</p>
+    <button class="danger" type="submit">Archive course</button>
+  </form>
+{% endif %}
+{% endblock %}
